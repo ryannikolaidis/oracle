@@ -3218,6 +3218,48 @@ describe("unified Intelligence picker with Advanced -> Effort submenu", () => {
     expect(wrongModel.keys).toHaveLength(0);
   });
 
+  // Current ChatGPT wraps the Power menu item inside the power-slider wrapper, so the
+  // wrapper has no menu-item ancestor: `closest('[role="menuitem"]')` is null there.
+  function buildPowerSliderWrappingItemPicker(currentIndex: number, checkedModel = "Latest") {
+    const dom = buildCurrentAstraPicker(currentIndex, checkedModel, checkedModel);
+    const wrapper = dom.control.children[0];
+    dom.control.children.splice(0, dom.control.children.length, dom.thumb);
+    wrapper.children.splice(0, wrapper.children.length, dom.control);
+    wrapper.closest = () => null;
+    const simple = dom.menu.children[0];
+    simple.children.splice(0, simple.children.length, wrapper);
+    return { ...dom, wrapper };
+  }
+
+  it("verifies Pro when the Power menu item sits inside the slider wrapper", async () => {
+    const dom = buildPowerSliderWrappingItemPicker(4);
+    expect(dom.wrapper.closest('[role="menuitem"]')).toBeNull();
+    await expect(run(dom.documentStub, "pro", "GPT-6")).resolves.toEqual({
+      status: "already-selected",
+      label: "Pro",
+    });
+    expect(dom.thumb.getAttribute("aria-valuenow")).toBe("4");
+    expect(dom.keys).toHaveLength(0);
+  });
+
+  it("moves the slider to Pro when the Power menu item sits inside the wrapper", async () => {
+    const dom = buildPowerSliderWrappingItemPicker(1);
+    await expect(run(dom.documentStub, "pro", "GPT-6")).resolves.toEqual({
+      status: "switched",
+      label: "Pro",
+    });
+    expect(dom.thumb.getAttribute("aria-valuenow")).toBe("4");
+    expect(dom.keys).toContain("ArrowRight");
+  });
+
+  it("still refuses to submit Pro on the wrapped layout when the model radio is wrong", async () => {
+    const dom = buildPowerSliderWrappingItemPicker(4, "GPT-5.6 Sol");
+    await expect(run(dom.documentStub, "pro", "GPT-6")).resolves.toMatchObject({
+      status: "selection-unverified",
+    });
+    expect(dom.keys).toHaveLength(0);
+  });
+
   it.each(["Latest", "最新", "최신", "최신".normalize("NFD")])(
     "verifies Pro with the legacy %s radio",
     async (label) => {

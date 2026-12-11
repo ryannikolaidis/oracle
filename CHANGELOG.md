@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.26.1 - 2026-12-10
+
+**Highlights:** Verify Pro again on the current ChatGPT picker, where the Power menu item sits inside the slider wrapper.
+
+- Browser: resolve the direct effort slider's keyboard-owning menu item when it is a descendant of the `data-model-picker-power-slider` wrapper, not only when it is an ancestor. The current ChatGPT composer nests it that way, so an explicit Pro request reported `selection-unverified` and refused to submit. The strict Pro check is unchanged: the tier is still proven by the announced label and the slider's numeric ARIA position.
+
 ## 0.26.0 - 2026-12-09
 
 **Highlights:** Use GPT-6 Pro by default for browser runs and opt into Gemini Extended Thinking through the local DOM transport.

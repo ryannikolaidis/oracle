@@ -1199,7 +1199,12 @@ function buildThinkingTimeExpression(
         if (!isActiveSimple(currentSimple)) return null;
         const slider = currentSimple.querySelector('[data-model-reasoning-effort-slider]') ??
           currentSimple.querySelector('[data-model-picker-power-slider]') ?? (currentSimple.getAttribute('data-reasoning-slider') != null ? currentSimple : null);
-        const control = slider?.closest?.('[role="menuitem"]');
+        // The slider wrapper is either inside its keyboard-owning menu item (older
+        // layout) or wraps it (current layout, where the wrapper has no menu-item
+        // ancestor). Prefer the ancestor so the older layout resolves as before.
+        const control = slider?.closest?.('[role="menuitem"]') ??
+          slider?.querySelector?.('[role="menuitem"][data-reasoning-slider]') ??
+          slider?.querySelector?.('[role="menuitem"]');
         const thumb = slider?.querySelector?.('[role="slider"]');
         if (!control || !thumb || !isVisible(control)) return null;
         // The selected label leads localized aria-describedby prose, while punctuation
